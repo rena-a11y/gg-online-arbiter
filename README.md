@@ -13,7 +13,7 @@ The API requires `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`. Lobby 
 
 ## Deploy to Vercel
 
-Import this project into Vercel, add an Upstash Redis integration/database, and make sure both environment variables above are available to the deployment. Deploy the project; Vercel serves the PWA and `/api` lobby functions from the same origin. On Android, open the deployed URL in a supported browser and choose **Install app** or **Add to Home screen**.
+Import this project into Vercel, add an Upstash Redis integration/database, and make sure both environment variables above are available to the deployment. Deploy the project; Vercel serves the app and `/api` lobby functions from the same origin. On Android, open the deployed URL in a browser to play; no app download is required.
 
 ## Piece rules
 

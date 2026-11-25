@@ -7,11 +7,6 @@ interface SavedSession {
   token: string;
 }
 
-interface InstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
-}
-
 function readSavedSession(): SavedSession | null {
   try {
     const saved = window.localStorage.getItem("salpakan-session");
@@ -44,7 +39,6 @@ function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
   const [battleAlert, setBattleAlert] = useState<BattleResult | null>(null);
   const battleDialogRef = useRef<HTMLDialogElement>(null);
   const lastAnnouncedBattleRound = useRef<number | null>(null);
@@ -61,15 +55,6 @@ function App() {
       setNotice("Browser storage is unavailable; this lobby session may not survive a reload.");
     }
   }, [session]);
-
-  useEffect(() => {
-    const onInstallPrompt = (event: Event) => {
-      event.preventDefault();
-      setInstallPrompt(event as InstallPromptEvent);
-    };
-    window.addEventListener("beforeinstallprompt", onInstallPrompt);
-    return () => window.removeEventListener("beforeinstallprompt", onInstallPrompt);
-  }, []);
 
   useEffect(() => {
     if (!session) {
@@ -190,14 +175,6 @@ function App() {
     }
   }
 
-  async function installApp() {
-    if (!installPrompt) return;
-    await installPrompt.prompt();
-    const choice = await installPrompt.userChoice;
-    if (choice.outcome === "accepted") setNotice("Salpakan was added to your home screen.");
-    setInstallPrompt(null);
-  }
-
   function leaveRoom() {
     setSession(null);
     setRoom(null);
@@ -215,11 +192,6 @@ function App() {
           <span className="brand-mark">S</span>
           <span>salpakan<span className="brand-dot">.</span></span>
         </a>
-        {installPrompt && (
-          <button className="install-button" onClick={() => void installApp()}>
-            Install app
-          </button>
-        )}
       </header>
 
       <section className="hero">

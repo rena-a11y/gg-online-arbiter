@@ -64,7 +64,7 @@ button:disabled { cursor: not-allowed; opacity: .48; }
 }
 .brand-dot { color: var(--gold); }
 
-.install-button, .copy-button, .text-button {
+.copy-button, .text-button {
   border: 1px solid var(--line);
   border-radius: 8px;
   background: transparent;
@@ -73,7 +73,6 @@ button:disabled { cursor: not-allowed; opacity: .48; }
   font-size: 12px;
   font-weight: 600;
 }
-.install-button { color: var(--gold); border-color: rgba(212, 170, 98, .4); }
 .text-button { padding: 7px 10px; color: var(--muted); }
 
 .hero { padding: 49px 0 27px; }
