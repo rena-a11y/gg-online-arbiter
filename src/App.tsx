@@ -500,17 +500,7 @@ function BattleAnnouncement({
     <div className="battle-announcement">
       <span className="section-kicker">{room.status === "finished" ? "MATCH DECIDED" : `ROUND ${battle.round} RESULT`}</span>
       <h2 id="battle-dialog-title">{winnerName ? `${winnerName} wins!` : "It's a draw!"}</h2>
-      {battle.winner === null ? (
-        <p>
-          {names[0]} played {getPiece(battle.pieces[0])?.name}; {names[1]} played {getPiece(battle.pieces[1])?.name}.
-          Both pieces are discarded.
-        </p>
-      ) : (
-        <p>
-          {names[battle.winner]} played {getPiece(battle.pieces[battle.winner])?.name} and defeats{" "}
-          {names[battle.winner === 0 ? 1 : 0]} playing {getPiece(battle.pieces[battle.winner === 0 ? 1 : 0])?.name}.
-        </p>
-      )}
+      <p>{battle.winner === null ? "Both pieces are discarded." : "The arbiter has recorded the result."}</p>
       <button className="primary-button full-width" onClick={onContinue}>
         {room.status === "finished" ? "Close result" : "Continue"}
       </button>
