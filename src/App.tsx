@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoom, getRoom, joinRoom, submitPiece, type PublicRoom } from "./api";
-import { getPiece, PIECES, type PieceId } from "./game";
+import { getPiece, PIECES, type BattleResult, type PieceId } from "./game";
 
 interface SavedSession {
   code: string;
@@ -45,6 +45,9 @@ function App() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [installPrompt, setInstallPrompt] = useState<InstallPromptEvent | null>(null);
+  const [battleAlert, setBattleAlert] = useState<BattleResult | null>(null);
+  const battleDialogRef = useRef<HTMLDialogElement>(null);
+  const lastAnnouncedBattleRound = useRef<number | null>(null);
 
   useEffect(() => {
     try {
@@ -102,6 +105,27 @@ function App() {
     };
   }, [session?.code, session?.token]);
 
+  useEffect(() => {
+    if (!room) return;
+
+    const latestBattle = room.history.at(-1);
+    if (lastAnnouncedBattleRound.current === null) {
+      lastAnnouncedBattleRound.current = latestBattle?.round ?? 0;
+      return;
+    }
+    if (latestBattle && latestBattle.round > lastAnnouncedBattleRound.current) {
+      lastAnnouncedBattleRound.current = latestBattle.round;
+      setBattleAlert(latestBattle);
+    }
+  }, [room?.history]);
+
+  useEffect(() => {
+    const dialog = battleDialogRef.current;
+    if (!dialog) return;
+    if (battleAlert && !dialog.open) dialog.showModal();
+    if (!battleAlert && dialog.open) dialog.close();
+  }, [battleAlert]);
+
   const me = room?.players[room.playerIndex] ?? null;
   const opponent = room?.players[room.playerIndex === 0 ? 1 : 0] ?? null;
   const availablePieces = useMemo(() => {
@@ -126,6 +150,8 @@ function App() {
       if (!response.token) {
         throw new Error("The lobby service did not return a session token.");
       }
+      lastAnnouncedBattleRound.current = null;
+      setBattleAlert(null);
       setRoom(response.room);
       setSession({ code: response.room.code, token: response.token });
       setSelectedPiece("");
@@ -174,6 +200,8 @@ function App() {
     setSession(null);
     setRoom(null);
     setSelectedPiece("");
+    setBattleAlert(null);
+    lastAnnouncedBattleRound.current = null;
     setError("");
     setNotice("");
   }
@@ -285,23 +313,29 @@ function App() {
                 <p>{me.submitted ? "Your rank is hidden. Waiting for the other player." : "Choose one available piece. Your opponent cannot see your choice."}</p>
               </div>
               {!me.submitted && (
-                <div className="submit-row">
-                  <select
-                    className="text-input piece-select"
-                    value={selectedPiece}
-                    onChange={(event) => setSelectedPiece(event.target.value as PieceId | "")}
-                    aria-label="Choose a piece"
-                  >
-                    <option value="">Select a piece…</option>
-                    {availablePieces.map((piece) => {
-                      const remaining = piece.count - (me.discarded[piece.id] ?? 0);
-                      return <option key={piece.id} value={piece.id}>{piece.name} · {remaining} left</option>;
-                    })}
-                  </select>
+                <>
+                  <div className="piece-grid" role="group" aria-label="Available pieces">
+                    {availablePieces.map((piece) => (
+                      <PieceChoice
+                        key={piece.id}
+                        pieceId={piece.id}
+                        name={piece.name}
+                        remaining={piece.count - (me.discarded[piece.id] ?? 0)}
+                        selected={selectedPiece === piece.id}
+                        disabled={busy}
+                        onSelect={() => setSelectedPiece(piece.id)}
+                      />
+                    ))}
+                  </div>
+                  <div className="submit-row">
+                    <span className="selection-summary">
+                      {selectedPiece ? `Selected: ${getPiece(selectedPiece)?.name}` : "Tap a piece to select it"}
+                    </span>
                   <button className="primary-button lock-button" disabled={busy || !selectedPiece} onClick={() => void lockPiece()}>
                     {busy ? "Locking…" : "Lock in"}
                   </button>
-                </div>
+                  </div>
+                </>
               )}
               {me.submitted && <div className="locked-banner"><span className="lock-icon">◆</span> Piece locked privately</div>}
               <div className="opponent-status">
@@ -333,7 +367,154 @@ function App() {
         <span>GAME OF THE GENERALS</span>
         <span>21 pieces · 2 players · 1 arbiter</span>
       </footer>
+
+      <dialog
+        ref={battleDialogRef}
+        className="battle-dialog"
+        aria-labelledby="battle-dialog-title"
+        onClose={() => setBattleAlert(null)}
+      >
+        {battleAlert && room && (
+          <BattleAnnouncement battle={battleAlert} room={room} onContinue={() => setBattleAlert(null)} />
+        )}
+      </dialog>
     </main>
+  );
+}
+
+function PieceChoice({
+  pieceId,
+  name,
+  remaining,
+  selected,
+  disabled,
+  onSelect,
+}: {
+  pieceId: PieceId;
+  name: string;
+  remaining: number;
+  selected: boolean;
+  disabled: boolean;
+  onSelect: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      className={`piece-choice${selected ? " piece-choice-selected" : ""}`}
+      aria-pressed={selected}
+      disabled={disabled}
+      onClick={onSelect}
+    >
+      <PieceInsignia pieceId={pieceId} />
+      <span className="piece-choice-name">{name}</span>
+      <span className="piece-choice-count">{remaining} available</span>
+    </button>
+  );
+}
+
+function PieceInsignia({ pieceId }: { pieceId: PieceId }) {
+  const starRanks: Partial<Record<PieceId, number>> = {
+    general_of_the_army: 5,
+    general: 4,
+    lieutenant_general: 3,
+    major_general: 2,
+    brigadier_general: 1,
+  };
+  const sunRanks: Partial<Record<PieceId, number>> = { colonel: 3, lieutenant_colonel: 2, major: 1 };
+  const triangleRanks: Partial<Record<PieceId, number>> = {
+    captain: 3,
+    first_lieutenant: 2,
+    second_lieutenant: 1,
+  };
+  const stars = starRanks[pieceId] ?? 0;
+  const suns = sunRanks[pieceId] ?? 0;
+  const triangles = triangleRanks[pieceId] ?? 0;
+
+  return (
+    <svg className="piece-insignia" viewBox="0 0 72 52" aria-hidden="true">
+      <rect x="1" y="1" width="70" height="50" rx="8" className="insignia-base" />
+      {stars > 0 && Array.from({ length: stars }, (_, index) => {
+        const spacing = 52 / stars;
+        const centerX = 10 + spacing / 2 + index * spacing;
+        const radius = Math.min(7, spacing * 0.36);
+        const points = Array.from({ length: 10 }, (_, pointIndex) => {
+          const angle = (pointIndex * Math.PI) / 5 - Math.PI / 2;
+          const pointRadius = pointIndex % 2 === 0 ? radius : radius * 0.45;
+          return `${centerX + Math.cos(angle) * pointRadius},${26 + Math.sin(angle) * pointRadius}`;
+        }).join(" ");
+        return <polygon key={index} points={points} className="insignia-mark" />;
+      })}
+      {suns > 0 && Array.from({ length: suns }, (_, index) => {
+        const spacing = 50 / suns;
+        const centerX = 11 + spacing / 2 + index * spacing;
+        return (
+          <g key={index} transform={`translate(${centerX} 26)`} className="insignia-mark">
+            <path d="M0-10v3m7-1-2 3m7 5-3-1m1 8-3-2m-5 7v-4m-7 1 2-3m-7-5 3 1m-1-8 3 2" />
+            <circle r="4" />
+          </g>
+        );
+      })}
+      {triangles > 0 && Array.from({ length: triangles }, (_, index) => {
+        const spacing = 50 / triangles;
+        const centerX = 11 + spacing / 2 + index * spacing;
+        return (
+          <path
+            key={index}
+            d={`M${centerX} 16 L${centerX + 8} 34 L${centerX - 8} 34 Z`}
+            className="insignia-mark"
+          />
+        );
+      })}
+      {pieceId === "sergeant" && <path d="M18 18 36 31 54 18M22 25l14 10 14-10M27 32l9 7 9-7" className="insignia-stroke" />}
+      {pieceId === "private" && <path d="M27 19h18v15H27z" className="insignia-mark" />}
+      {pieceId === "spy" && (
+        <g className="insignia-mark">
+          <path d="M13 26s9-12 23-12 23 12 23 12-9 12-23 12-23-12-23-12Z" />
+          <circle cx="36" cy="26" r="6" className="insignia-pupil" />
+        </g>
+      )}
+      {pieceId === "flag" && (
+        <g className="insignia-mark">
+          <path d="M23 39V13" className="insignia-stroke" />
+          <path d="M24 14h27l-7 8 7 8H24z" />
+          <path d="m31 18 2 3 3-1-1 3 2 2-3 .2-2 3-1-3-3-1 2-2z" className="insignia-pupil" />
+        </g>
+      )}
+    </svg>
+  );
+}
+
+function BattleAnnouncement({
+  battle,
+  room,
+  onContinue,
+}: {
+  battle: BattleResult;
+  room: PublicRoom;
+  onContinue: () => void;
+}) {
+  const names = [0, 1].map((index) => room.players[index]?.name ?? `Player ${index + 1}`);
+  const winnerName = battle.winner === null ? null : names[battle.winner];
+
+  return (
+    <div className="battle-announcement">
+      <span className="section-kicker">{room.status === "finished" ? "MATCH DECIDED" : `ROUND ${battle.round} RESULT`}</span>
+      <h2 id="battle-dialog-title">{winnerName ? `${winnerName} wins!` : "It's a draw!"}</h2>
+      {battle.winner === null ? (
+        <p>
+          {names[0]} played {getPiece(battle.pieces[0])?.name}; {names[1]} played {getPiece(battle.pieces[1])?.name}.
+          Both pieces are discarded.
+        </p>
+      ) : (
+        <p>
+          {names[battle.winner]} played {getPiece(battle.pieces[battle.winner])?.name} and defeats{" "}
+          {names[battle.winner === 0 ? 1 : 0]} playing {getPiece(battle.pieces[battle.winner === 0 ? 1 : 0])?.name}.
+        </p>
+      )}
+      <button className="primary-button full-width" onClick={onContinue}>
+        {room.status === "finished" ? "Close result" : "Continue"}
+      </button>
+    </div>
   );
 }
 
