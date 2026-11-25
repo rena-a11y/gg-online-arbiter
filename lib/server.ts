@@ -1,7 +1,7 @@
 import { randomBytes, randomInt } from "node:crypto";
 import { Redis } from "@upstash/redis";
-import { getPiece, PIECES, resolveBattle, type BattleResult, type PieceId } from "../src/game";
-import type { ApiResponse } from "./http";
+import { getPiece, PIECES, resolveBattle, type BattleResult, type PieceId } from "../src/game.js";
+import type { ApiResponse } from "./http.js";
 
 export const ROOM_TTL_SECONDS = 60 * 60 * 24;
 const CODE_CHARACTERS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";

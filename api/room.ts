@@ -1,4 +1,4 @@
-import type { ApiRequest, ApiResponse } from "../lib/http";
+import type { ApiRequest, ApiResponse } from "../lib/http.js";
 import {
   getBearerToken,
   joinGameRoom,
@@ -7,7 +7,7 @@ import {
   playPiece,
   readGameRoom,
   sendError,
-} from "../lib/server";
+} from "../lib/server.js";
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   try {

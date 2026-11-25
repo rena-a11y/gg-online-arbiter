@@ -1,5 +1,5 @@
-import type { ApiRequest, ApiResponse } from "../lib/http";
-import { createGameRoom, normalizeName, sendError, toPublicRoom } from "../lib/server";
+import type { ApiRequest, ApiResponse } from "../lib/http.js";
+import { createGameRoom, normalizeName, sendError, toPublicRoom } from "../lib/server.js";
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (req.method !== "POST") {
