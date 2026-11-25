@@ -81,14 +81,7 @@ button:disabled { cursor: not-allowed; opacity: .48; }
   font-family: Consolas, "Courier New", monospace;
   letter-spacing: .11em;
 }
-.eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: #9eb4ab;
-  font-size: 10px;
-}
-.live-dot, .status-dot {
+.status-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;

@@ -223,8 +223,7 @@ function App() {
       </header>
 
       <section className="hero">
-        <div className="eyebrow"><span className="live-dot" /> ONLINE ARBITER</div>
-        <h1>Outthink.<br /><span>Outmaneuver.</span></h1>
+        <h1>Online<br /><span>Arbiter</span></h1>
         <p className="hero-copy">
           A private battlefield for two. Lock in your piece in secret; the arbiter reveals the result only when both are ready.
         </p>
