@@ -26,6 +26,7 @@ export interface GameRoom {
   code: string;
   status: "waiting" | "playing" | "finished";
   round: number;
+  turn: 0 | 1;
   players: [Player | null, Player | null];
   history: BattleResult[];
 }
@@ -100,6 +101,7 @@ export async function createGameRoom(name: string) {
       code,
       status: "waiting",
       round: 1,
+      turn: 0,
       players: [newPlayer(name, token), null],
       history: [],
     };
@@ -155,6 +157,20 @@ export function getPlayerIndex(room: GameRoom, token: string): 0 | 1 {
   return index as 0 | 1;
 }
 
+function getTurn(room: GameRoom): 0 | 1 {
+  return room.turn === 1 ? 1 : 0;
+}
+
+export function assertPlayerTurn(room: GameRoom, playerIndex: 0 | 1) {
+  if (getTurn(room) !== playerIndex) {
+    throw new ApiError(409, "It's not your turn. Wait for your opponent.");
+  }
+}
+
+export function nextPlayerTurn(playerIndex: 0 | 1): 0 | 1 {
+  return playerIndex === 0 ? 1 : 0;
+}
+
 export function toPublicRoom(room: GameRoom, playerIndex: 0 | 1) {
   const players: [PublicPlayer | null, PublicPlayer | null] = [
     room.players[0]
@@ -176,6 +192,7 @@ export function toPublicRoom(room: GameRoom, playerIndex: 0 | 1) {
     code: room.code,
     status: room.status,
     round: room.round,
+    turn: getTurn(room),
     players,
     playerIndex,
     history: room.history,
@@ -229,6 +246,7 @@ export async function playPiece(code: string, token: string, rawPiece: unknown) 
     if (!player) {
       throw new ApiError(409, "Player is no longer in this lobby.");
     }
+    assertPlayerTurn(locked.room, playerIndex);
     if (player.pendingPiece) {
       throw new ApiError(409, "Your piece for this round is already locked in.");
     }
@@ -239,7 +257,8 @@ export async function playPiece(code: string, token: string, rawPiece: unknown) 
     }
     player.pendingPiece = piece;
 
-    const opponentIndex = (playerIndex === 0 ? 1 : 0) as 0 | 1;
+    const opponentIndex = nextPlayerTurn(playerIndex);
+    locked.room.turn = opponentIndex;
     const opponent = locked.room.players[opponentIndex];
     if (opponent?.pendingPiece) {
       const pieces: [PieceId, PieceId] =

@@ -128,6 +128,8 @@ function App() {
 
   const me = room?.players[room.playerIndex] ?? null;
   const opponent = room?.players[room.playerIndex === 0 ? 1 : 0] ?? null;
+  const isMyTurn = room ? room.turn === room.playerIndex : false;
+  const currentTurnPlayer = room ? room.players[room.turn] : null;
   const availablePieces = useMemo(() => {
     if (!me) return [];
     return PIECES.filter((piece) => piece.count > (me.discarded[piece.id] ?? 0));
@@ -293,9 +295,19 @@ function App() {
           </div>
 
           <div className="players-row">
-            <PlayerCard player={me} label="YOU" active={Boolean(me)} />
+            <PlayerCard
+              player={me}
+              label="YOU"
+              active={Boolean(me)}
+              isTurn={room.status === "playing" && room.turn === room.playerIndex}
+            />
             <span className="versus">VS</span>
-            <PlayerCard player={opponent} label="OPPONENT" active={Boolean(opponent)} />
+            <PlayerCard
+              player={opponent}
+              label="OPPONENT"
+              active={Boolean(opponent)}
+              isTurn={room.status === "playing" && room.turn !== room.playerIndex}
+            />
           </div>
 
           {room.status === "waiting" && (
@@ -309,10 +321,23 @@ function App() {
             <section className="play-panel">
               <div className="section-heading compact">
                 <span className="section-kicker">CHOOSE YOUR PIECE</span>
-                <h3>{me.submitted ? "Your choice is locked" : "Make your move"}</h3>
-                <p>{me.submitted ? "Your rank is hidden. Waiting for the other player." : "Choose one available piece. Your opponent cannot see your choice."}</p>
+                <h3>{me.submitted ? "Your choice is locked" : isMyTurn ? "Make your move" : "Waiting for your turn"}</h3>
+                <p>
+                  {me.submitted
+                    ? "Your choice is hidden while your opponent takes their turn."
+                    : isMyTurn
+                      ? "Choose one available piece. After you lock in, your opponent gets the next turn."
+                      : `${currentTurnPlayer?.name ?? "Your opponent"} has the turn. You’ll go next.`}
+                </p>
               </div>
-              {!me.submitted && (
+              <div className={`turn-banner${isMyTurn ? " turn-banner-active" : ""}`} aria-live="polite">
+                <span className={`status-dot${isMyTurn ? " status-ready" : ""}`} />
+                <span>
+                  <strong>{isMyTurn ? "Your turn" : `${currentTurnPlayer?.name ?? "Opponent"}'s turn`}</strong>
+                  {isMyTurn ? " — choose a piece to continue." : " — waiting for their move."}
+                </span>
+              </div>
+              {!me.submitted && isMyTurn && (
                 <>
                   <div className="piece-grid" role="group" aria-label="Available pieces">
                     {availablePieces.map((piece) => (
@@ -331,16 +356,20 @@ function App() {
                     <span className="selection-summary">
                       {selectedPiece ? `Selected: ${getPiece(selectedPiece)?.name}` : "Tap a piece to select it"}
                     </span>
-                  <button className="primary-button lock-button" disabled={busy || !selectedPiece} onClick={() => void lockPiece()}>
-                    {busy ? "Locking…" : "Lock in"}
-                  </button>
+                    <button className="primary-button lock-button" disabled={busy || !selectedPiece} onClick={() => void lockPiece()}>
+                      {busy ? "Locking…" : "Lock in"}
+                    </button>
                   </div>
                 </>
               )}
               {me.submitted && <div className="locked-banner"><span className="lock-icon">◆</span> Piece locked privately</div>}
               <div className="opponent-status">
                 <span className={opponent?.submitted ? "status-dot status-ready" : "status-dot"} />
-                {opponent?.submitted ? "Opponent has locked in" : "Waiting for opponent to choose"}
+                {opponent?.submitted
+                  ? `${opponent.name} has locked in`
+                  : isMyTurn
+                    ? "Your turn is active"
+                    : `${currentTurnPlayer?.name ?? "Opponent"} is taking their turn`}
               </div>
             </section>
           )}
@@ -512,16 +541,20 @@ function PlayerCard({
   player,
   label,
   active,
+  isTurn,
 }: {
   player: PublicRoom["players"][number];
   label: string;
   active: boolean;
+  isTurn: boolean;
 }) {
   return (
-    <div className={`player-card${active ? " player-active" : ""}`}>
+    <div className={`player-card${active ? " player-active" : ""}${isTurn ? " player-turn" : ""}`}>
       <span className="player-label">{label}</span>
       <strong>{player?.name ?? "Open seat"}</strong>
-      <span className={`player-state${active ? " connected" : ""}`}>{active ? "CONNECTED" : "WAITING"}</span>
+      <span className={`player-state${active ? " connected" : ""}${isTurn ? " turn-active" : ""}`}>
+        {isTurn ? (label === "YOU" ? "YOUR TURN" : "THEIR TURN") : active ? "CONNECTED" : "WAITING"}
+      </span>
     </div>
   );
 }

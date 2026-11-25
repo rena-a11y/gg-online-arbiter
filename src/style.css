@@ -242,10 +242,12 @@ button:disabled { cursor: not-allowed; opacity: .48; }
   padding: 12px;
 }
 .player-active { border-color: rgba(212, 170, 98, .35); }
+.player-turn { border-color: rgba(212, 170, 98, .7); box-shadow: inset 0 0 0 1px rgba(212, 170, 98, .16); }
 .player-label { color: #8e9ba1; font-size: 8px; }
 .player-card strong { overflow: hidden; color: #e9e8e2; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .player-state { color: #74838a; font-size: 8px; }
 .player-state.connected { color: #9fc59f; }
+.player-state.turn-active { color: var(--gold); }
 .versus { color: #78868c; font-family: Consolas, "Courier New", monospace; font-size: 9px; }
 .waiting-panel {
   display: flex;
@@ -325,6 +327,20 @@ button:disabled { cursor: not-allowed; opacity: .48; }
   font-size: 12px;
 }
 .lock-icon { margin-right: 7px; color: #9abb8a; }
+.turn-banner {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 14px;
+  border: 1px solid #35434c;
+  border-radius: 8px;
+  background: #151f28;
+  color: #aab4b6;
+  padding: 10px 12px;
+  font-size: 11px;
+}
+.turn-banner strong { color: #e8e6df; }
+.turn-banner-active { border-color: rgba(212, 170, 98, .4); background: rgba(75, 62, 39, .16); }
 .opponent-status { display: flex; align-items: center; gap: 8px; margin-top: 13px; color: #98a5aa; font-size: 11px; }
 .status-dot { flex: 0 0 auto; width: 6px; height: 6px; background: #59676d; box-shadow: none; }
 .status-dot.status-ready { background: #8eba93; box-shadow: 0 0 8px rgba(142, 186, 147, .5); }

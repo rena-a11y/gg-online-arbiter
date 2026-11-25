@@ -10,6 +10,7 @@ export interface PublicRoom {
   code: string;
   status: "waiting" | "playing" | "finished";
   round: number;
+  turn: 0 | 1;
   players: [PublicPlayer | null, PublicPlayer | null];
   playerIndex: 0 | 1;
   history: BattleResult[];
