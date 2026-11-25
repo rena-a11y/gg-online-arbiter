@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertPlayerTurn, nextPlayerTurn, toPublicRoom, type GameRoom } from "../lib/server";
+import { nextPlayerTurn, toPublicRoom, type GameRoom } from "../lib/server";
 
 describe("public lobby state", () => {
   it("reports locked status without revealing either selected rank or session token", () => {
@@ -25,7 +25,7 @@ describe("public lobby state", () => {
     expect(serialized).not.toContain("private-token");
   });
 
-  it("only allows the player whose turn is active to submit", () => {
+  it("publishes the current challenge lead", () => {
     const room: GameRoom = {
       code: "ABC234",
       status: "playing",
@@ -36,11 +36,9 @@ describe("public lobby state", () => {
     };
 
     expect(toPublicRoom(room, 0).turn).toBe(1);
-    expect(() => assertPlayerTurn(room, 0)).toThrow("It's not your turn.");
-    expect(() => assertPlayerTurn(room, 1)).not.toThrow();
   });
 
-  it("alternates the active player after each submission", () => {
+  it("alternates the challenge lead after every battle", () => {
     let activePlayer: 0 | 1 = 0;
     activePlayer = nextPlayerTurn(activePlayer);
     expect(activePlayer).toBe(1);

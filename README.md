@@ -1,6 +1,6 @@
 # Salpakan — Game of the Generals
 
-An installable, mobile-first PWA for private two-player Game of the Generals battles. Players join with a six-character lobby code, take strictly alternating turns, choose from illustrated piece buttons, and secretly lock in one piece at a time. An impartial arbiter reveals the winner in a result dialog after both players act. Eliminated pieces are tracked by player and rank.
+An installable, mobile-first PWA for private two-player Game of the Generals battles. Players join with a six-character lobby code, choose from illustrated piece buttons, and secretly lock in one piece each. The arbiter reveals the winner once both pieces are locked, then alternates the challenge lead for the next battle. Eliminated pieces are tracked by player and rank.
 
 ## Run locally
 

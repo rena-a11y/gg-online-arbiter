@@ -161,12 +161,6 @@ function getTurn(room: GameRoom): 0 | 1 {
   return room.turn === 1 ? 1 : 0;
 }
 
-export function assertPlayerTurn(room: GameRoom, playerIndex: 0 | 1) {
-  if (getTurn(room) !== playerIndex) {
-    throw new ApiError(409, "It's not your turn. Wait for your opponent.");
-  }
-}
-
 export function nextPlayerTurn(playerIndex: 0 | 1): 0 | 1 {
   return playerIndex === 0 ? 1 : 0;
 }
@@ -246,7 +240,6 @@ export async function playPiece(code: string, token: string, rawPiece: unknown) 
     if (!player) {
       throw new ApiError(409, "Player is no longer in this lobby.");
     }
-    assertPlayerTurn(locked.room, playerIndex);
     if (player.pendingPiece) {
       throw new ApiError(409, "Your piece for this round is already locked in.");
     }
@@ -258,14 +251,17 @@ export async function playPiece(code: string, token: string, rawPiece: unknown) 
     player.pendingPiece = piece;
 
     const opponentIndex = nextPlayerTurn(playerIndex);
-    locked.room.turn = opponentIndex;
     const opponent = locked.room.players[opponentIndex];
     if (opponent?.pendingPiece) {
       const pieces: [PieceId, PieceId] =
         playerIndex === 0
           ? [player.pendingPiece, opponent.pendingPiece]
           : [opponent.pendingPiece, player.pendingPiece];
-      const winner = resolveBattle(pieces[0], pieces[1]);
+      const challenger = getTurn(locked.room);
+      const defender = nextPlayerTurn(challenger);
+      const challengeResult = resolveBattle(pieces[challenger], pieces[defender]);
+      const winner =
+        challengeResult === null ? null : challengeResult === 0 ? challenger : defender;
       locked.room.history.push({ round: locked.room.round, pieces, winner });
 
       const losingPlayers =
@@ -284,6 +280,7 @@ export async function playPiece(code: string, token: string, rawPiece: unknown) 
       } else {
         locked.room.round += 1;
       }
+      locked.room.turn = nextPlayerTurn(challenger);
       player.pendingPiece = null;
       opponent.pendingPiece = null;
     }

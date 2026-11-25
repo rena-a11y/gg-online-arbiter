@@ -320,23 +320,23 @@ function App() {
             <section className="play-panel">
               <div className="section-heading compact">
                 <span className="section-kicker">CHOOSE YOUR PIECE</span>
-                <h3>{me.submitted ? "Your choice is locked" : isMyTurn ? "Make your move" : "Waiting for your turn"}</h3>
+                <h3>{me.submitted ? "Your choice is locked" : "Lock in your piece"}</h3>
                 <p>
                   {me.submitted
-                    ? "Your choice is hidden while your opponent takes their turn."
-                    : isMyTurn
-                      ? "Choose one available piece. After you lock in, your opponent gets the next turn."
-                      : `${currentTurnPlayer?.name ?? "Your opponent"} has the turn. You’ll go next.`}
+                    ? "Your choice is hidden until your opponent locks in."
+                    : "Choose one available piece. Both players lock in secretly before the arbiter decides."}
                 </p>
               </div>
               <div className={`turn-banner${isMyTurn ? " turn-banner-active" : ""}`} aria-live="polite">
                 <span className={`status-dot${isMyTurn ? " status-ready" : ""}`} />
                 <span>
-                  <strong>{isMyTurn ? "Your turn" : `${currentTurnPlayer?.name ?? "Opponent"}'s turn`}</strong>
-                  {isMyTurn ? " — choose a piece to continue." : " — waiting for their move."}
+                  <strong>
+                    {isMyTurn ? "You lead this challenge" : `${currentTurnPlayer?.name ?? "Opponent"} leads this challenge`}
+                  </strong>
+                  {" — both players can lock in now."}
                 </span>
               </div>
-              {!me.submitted && isMyTurn && (
+              {!me.submitted && (
                 <>
                   <div className="piece-grid" role="group" aria-label="Available pieces">
                     {availablePieces.map((piece) => (
@@ -364,11 +364,13 @@ function App() {
               {me.submitted && <div className="locked-banner"><span className="lock-icon">◆</span> Piece locked privately</div>}
               <div className="opponent-status">
                 <span className={opponent?.submitted ? "status-dot status-ready" : "status-dot"} />
-                {opponent?.submitted
-                  ? `${opponent.name} has locked in`
-                  : isMyTurn
-                    ? "Your turn is active"
-                    : `${currentTurnPlayer?.name ?? "Opponent"} is taking their turn`}
+                {me.submitted && opponent?.submitted
+                  ? "Both pieces are locked; the arbiter is deciding"
+                  : me.submitted
+                    ? "Waiting for your opponent to lock in"
+                    : opponent?.submitted
+                      ? `${opponent.name} locked in; choose your piece`
+                      : "Waiting for both players to lock in"}
               </div>
             </section>
           )}
@@ -552,7 +554,7 @@ function PlayerCard({
       <span className="player-label">{label}</span>
       <strong>{player?.name ?? "Open seat"}</strong>
       <span className={`player-state${active ? " connected" : ""}${isTurn ? " turn-active" : ""}`}>
-        {isTurn ? (label === "YOU" ? "YOUR TURN" : "THEIR TURN") : active ? "CONNECTED" : "WAITING"}
+        {isTurn ? "CHALLENGE LEAD" : active ? "CONNECTED" : "WAITING"}
       </span>
     </div>
   );
