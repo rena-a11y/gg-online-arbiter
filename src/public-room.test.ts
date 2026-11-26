@@ -27,7 +27,7 @@ describe("public lobby state", () => {
     expect(canJoinRoom(fullRoom)).toBe(false);
   });
 
-  it("reports locked status without revealing either selected rank or session token", () => {
+  it("reveals a locked piece only to its owner and never exposes session tokens", () => {
     const room: GameRoom = {
       code: "ABC234",
       status: "playing",
@@ -45,9 +45,16 @@ describe("public lobby state", () => {
 
     expect(publicRoom.players[0]?.submitted).toBe(true);
     expect(publicRoom.players[1]?.submitted).toBe(true);
-    expect(serialized).not.toContain("spy");
+    expect(publicRoom.players[0]?.lockedPiece).toBe("spy");
+    expect(publicRoom.players[1]?.lockedPiece).toBeNull();
+    expect(serialized).toContain("spy");
     expect(serialized).not.toContain("general");
     expect(serialized).not.toContain("private-token");
+
+    const opponentView = toPublicRoom(room, 1);
+    expect(opponentView.players[1]?.lockedPiece).toBe("general");
+    expect(opponentView.players[0]?.lockedPiece).toBeNull();
+    expect(JSON.stringify(opponentView)).not.toContain('"spy"');
   });
 
   it("only exposes each viewer's own discarded ranks in the arbiter log and inventory", () => {

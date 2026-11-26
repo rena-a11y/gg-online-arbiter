@@ -4,6 +4,7 @@ export interface PublicPlayer {
   name: string;
   discarded: Partial<Record<PieceId, number>>;
   submitted: boolean;
+  lockedPiece: PieceId | null;
 }
 
 export interface PublicRoom {

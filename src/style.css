@@ -309,16 +309,23 @@ button:disabled { cursor: not-allowed; opacity: .48; }
 .submit-row { align-items: center; gap: 9px; margin-top: 12px; }
 .selection-summary { min-width: 0; flex: 1; color: #aab4b6; font-size: 11px; line-height: 1.4; }
 .lock-button { min-width: 108px; justify-content: center; }
-.locked-banner {
+.locked-piece-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   margin-top: 15px;
-  border: 1px solid rgba(142, 186, 147, .28);
-  border-radius: 8px;
-  background: rgba(50, 84, 61, .19);
-  color: #b4c9a5;
+  border: 1px solid rgba(142, 186, 147, .32);
+  border-radius: 9px;
+  background: rgba(50, 84, 61, .17);
   padding: 11px 13px;
-  font-size: 12px;
 }
-.lock-icon { margin-right: 7px; color: #9abb8a; }
+.locked-piece-insignia { display: grid; width: 58px; height: 46px; flex: 0 0 auto; place-items: center; }
+.locked-piece-insignia .piece-insignia { width: 58px; }
+.locked-piece-details { display: grid; min-width: 0; flex: 1; gap: 3px; }
+.locked-piece-details .section-kicker { color: #9fc59f; }
+.locked-piece-details strong { overflow: hidden; color: #e6e9df; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.locked-piece-details > span:last-child { color: #9caaa2; font-size: 10px; }
+.lock-icon { color: #9abb8a; }
 .turn-banner {
   display: flex;
   align-items: center;

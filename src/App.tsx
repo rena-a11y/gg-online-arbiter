@@ -333,7 +333,19 @@ function App() {
                   </div>
                 </>
               )}
-              {me.submitted && <div className="locked-banner"><span className="lock-icon">◆</span> Piece locked privately</div>}
+              {me.submitted && (
+                <div className="locked-piece-card" role="status" aria-label="Your locked piece, visible only to you">
+                  <div className="locked-piece-insignia">
+                    {me.lockedPiece && <PieceInsignia pieceId={me.lockedPiece} />}
+                  </div>
+                  <div className="locked-piece-details">
+                    <span className="section-kicker">YOUR LOCKED PIECE</span>
+                    <strong>{me.lockedPiece ? getPiece(me.lockedPiece)?.name : "Piece locked"}</strong>
+                    <span>Only you can see this selection.</span>
+                  </div>
+                  <span className="lock-icon" aria-hidden="true">◆</span>
+                </div>
+              )}
               <div className="opponent-status">
                 <span className={opponent?.submitted ? "status-dot status-ready" : "status-dot"} />
                 {me.submitted && opponent?.submitted

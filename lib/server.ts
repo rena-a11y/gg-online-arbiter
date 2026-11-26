@@ -183,6 +183,7 @@ export function toPublicRoom(room: GameRoom, playerIndex: 0 | 1) {
           name: room.players[0].name,
           discarded: playerIndex === 0 ? room.players[0].discarded : {},
           submitted: room.players[0].pendingPiece !== null,
+          lockedPiece: playerIndex === 0 ? room.players[0].pendingPiece : null,
         }
       : null,
     room.players[1]
@@ -190,6 +191,7 @@ export function toPublicRoom(room: GameRoom, playerIndex: 0 | 1) {
           name: room.players[1].name,
           discarded: playerIndex === 1 ? room.players[1].discarded : {},
           submitted: room.players[1].pendingPiece !== null,
+          lockedPiece: playerIndex === 1 ? room.players[1].pendingPiece : null,
         }
       : null,
   ];
@@ -216,6 +218,7 @@ interface PublicPlayer {
   name: string;
   discarded: Partial<Record<PieceId, number>>;
   submitted: boolean;
+  lockedPiece: PieceId | null;
 }
 
 export async function joinGameRoom(code: string, name: string) {
