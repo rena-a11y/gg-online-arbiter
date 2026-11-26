@@ -550,19 +550,16 @@ function BattleRow({ battle, room }: { battle: PublicBattleResult; room: PublicR
 }
 
 function Inventory({ room }: { room: PublicRoom }) {
-  const opponentIndex = room.playerIndex === 0 ? 1 : 0;
   const ownPlayer = room.players[room.playerIndex];
-  const opponent = room.players[opponentIndex];
   return (
     <details className="inventory">
-      <summary>Piece losses <span>Your losses are visible; opponent ranks stay hidden</span></summary>
+      <summary>Piece losses <span>Your discarded pieces</span></summary>
       <div className="inventory-table">
-        <div className="inventory-row inventory-head"><span>PIECE</span><span>YOU LOST</span><span>OPPONENT</span></div>
+        <div className="inventory-row inventory-head"><span>PIECE</span><span>YOU LOST</span></div>
         {PIECES.map((piece) => (
           <div className="inventory-row" key={piece.id}>
             <span>{piece.name}{piece.count > 1 ? ` ×${piece.count}` : ""}</span>
             <span>{ownPlayer?.discarded[piece.id] ?? 0}</span>
-            <span>{opponent ? "Hidden" : "—"}</span>
           </div>
         ))}
       </div>

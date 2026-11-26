@@ -369,7 +369,7 @@ button:disabled { cursor: not-allowed; opacity: .48; }
 .inventory summary { cursor: pointer; color: #d9d8d1; font-size: 12px; font-weight: 600; }
 .inventory summary span { margin-left: 6px; color: #88979e; font-size: 10px; font-weight: 400; }
 .inventory-table { margin-top: 12px; }
-.inventory-row { display: grid; grid-template-columns: minmax(0, 1fr) 70px 70px; gap: 8px; border-bottom: 1px solid rgba(58, 72, 81, .58); padding: 7px 3px; color: #b8c0bf; font-size: 10px; }
+.inventory-row { display: grid; grid-template-columns: minmax(0, 1fr) 70px; gap: 8px; border-bottom: 1px solid rgba(58, 72, 81, .58); padding: 7px 3px; color: #b8c0bf; font-size: 10px; }
 .inventory-row span:not(:first-child) { text-align: center; }
 .inventory-head { color: #839198; font-size: 8px; }
 .footer { gap: 10px; margin-top: 23px; color: #68777f; font-size: 8px; }
@@ -386,6 +386,6 @@ button:disabled { cursor: not-allowed; opacity: .48; }
   .piece-choice { min-height: 103px; padding: 7px 3px; }
   .piece-choice-name { font-size: 9px; }
   .piece-choice-count { font-size: 8px; }
-  .inventory-row { grid-template-columns: minmax(0, 1fr) 58px 58px; font-size: 9px; }
+  .inventory-row { grid-template-columns: minmax(0, 1fr) 58px; font-size: 9px; }
   .inventory summary span { display: block; margin: 5px 0 0; }
 }
