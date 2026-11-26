@@ -14,8 +14,11 @@ describe("Game of the Generals arbiter", () => {
 
   it("applies the Spy, Private, and Flag exceptions", () => {
     expect(resolveBattle("spy", "general")).toBe(0);
+    expect(resolveBattle("general", "spy")).toBe(1);
+    expect(resolveBattle("flag", "spy")).toBe(1);
     expect(resolveBattle("spy", "private")).toBe(1);
     expect(resolveBattle("private", "spy")).toBe(0);
+    expect(resolveBattle("spy", "spy")).toBeNull();
     expect(resolveBattle("private", "flag")).toBe(0);
     expect(resolveBattle("flag", "general")).toBe(1);
     expect(resolveBattle("flag", "flag")).toBe(0);

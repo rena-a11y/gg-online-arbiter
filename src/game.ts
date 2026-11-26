@@ -59,7 +59,7 @@ export function resolveBattle(attackerId: PieceId, defenderId: PieceId): 0 | 1 |
     return defenderId === "spy" ? null : 0;
   }
   if (defenderId === "spy") {
-    return 0;
+    return attackerId === "private" ? 0 : 1;
   }
   if (attacker.strength === defender.strength) {
     return null;
