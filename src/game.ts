@@ -30,6 +30,12 @@ export interface BattleResult {
   winner: 0 | 1 | null;
 }
 
+export interface PublicBattleResult {
+  round: number;
+  pieces: [PieceId | null, PieceId | null];
+  winner: 0 | 1 | null;
+}
+
 export function getPiece(pieceId: string): PieceDefinition | undefined {
   return PIECES.find((piece) => piece.id === pieceId);
 }

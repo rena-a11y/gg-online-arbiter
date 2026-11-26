@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createRoom, getRoom, joinRoom, submitPiece, type PublicRoom } from "./api";
-import { getPiece, PIECES, type BattleResult, type PieceId } from "./game";
+import { getPiece, PIECES, type PieceId, type PublicBattleResult } from "./game";
 
 interface SavedSession {
   code: string;
@@ -39,7 +39,7 @@ function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [battleAlert, setBattleAlert] = useState<BattleResult | null>(null);
+  const [battleAlert, setBattleAlert] = useState<PublicBattleResult | null>(null);
   const battleDialogRef = useRef<HTMLDialogElement>(null);
   const lastAnnouncedBattleRound = useRef<number | null>(null);
 
@@ -491,7 +491,7 @@ function BattleAnnouncement({
   room,
   onContinue,
 }: {
-  battle: BattleResult;
+  battle: PublicBattleResult;
   room: PublicRoom;
   onContinue: () => void;
 }) {
@@ -532,15 +532,17 @@ function PlayerCard({
   );
 }
 
-function BattleRow({ battle, room }: { battle: PublicRoom["history"][number]; room: PublicRoom }) {
+function BattleRow({ battle, room }: { battle: PublicBattleResult; room: PublicRoom }) {
   const names = [0, 1].map((index) => room.players[index]?.name ?? `Player ${index + 1}`);
   const winnerText = battle.winner === null ? "Both pieces discarded" : `${names[battle.winner]} wins`;
+  const pieceDescription = (piece: PieceId | null) =>
+    piece ? getPiece(piece)?.name ?? "Unknown piece" : "Hidden piece";
   return (
     <article className="battle-row">
       <span className="battle-number">#{battle.round}</span>
       <div className="battle-details">
-        <div><strong>{names[0]}</strong><span> {getPiece(battle.pieces[0])?.name}</span></div>
-        <div><strong>{names[1]}</strong><span> {getPiece(battle.pieces[1])?.name}</span></div>
+        <div><strong>{names[0]}</strong><span> {pieceDescription(battle.pieces[0])}</span></div>
+        <div><strong>{names[1]}</strong><span> {pieceDescription(battle.pieces[1])}</span></div>
         <p className="battle-outcome">{winnerText}</p>
       </div>
     </article>
@@ -548,16 +550,19 @@ function BattleRow({ battle, room }: { battle: PublicRoom["history"][number]; ro
 }
 
 function Inventory({ room }: { room: PublicRoom }) {
+  const opponentIndex = room.playerIndex === 0 ? 1 : 0;
+  const ownPlayer = room.players[room.playerIndex];
+  const opponent = room.players[opponentIndex];
   return (
     <details className="inventory">
-      <summary>Piece losses <span>See pieces discarded by each player</span></summary>
+      <summary>Piece losses <span>Your losses are visible; opponent ranks stay hidden</span></summary>
       <div className="inventory-table">
-        <div className="inventory-row inventory-head"><span>PIECE</span><span>{room.players[0]?.name ?? "Player 1"} lost</span><span>{room.players[1]?.name ?? "Player 2"} lost</span></div>
+        <div className="inventory-row inventory-head"><span>PIECE</span><span>YOU LOST</span><span>OPPONENT</span></div>
         {PIECES.map((piece) => (
           <div className="inventory-row" key={piece.id}>
             <span>{piece.name}{piece.count > 1 ? ` ×${piece.count}` : ""}</span>
-            <span>{room.players[0]?.discarded[piece.id] ?? 0}</span>
-            <span>{room.players[1]?.discarded[piece.id] ?? 0}</span>
+            <span>{ownPlayer?.discarded[piece.id] ?? 0}</span>
+            <span>{opponent ? "Hidden" : "—"}</span>
           </div>
         ))}
       </div>

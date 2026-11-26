@@ -1,4 +1,4 @@
-import type { BattleResult, PieceId } from "./game";
+import type { PieceId, PublicBattleResult } from "./game";
 
 export interface PublicPlayer {
   name: string;
@@ -13,7 +13,7 @@ export interface PublicRoom {
   turn: 0 | 1;
   players: [PublicPlayer | null, PublicPlayer | null];
   playerIndex: 0 | 1;
-  history: BattleResult[];
+  history: PublicBattleResult[];
 }
 
 interface ApiResponse {

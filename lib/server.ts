@@ -1,6 +1,13 @@
 import { randomBytes, randomInt } from "node:crypto";
 import { Redis } from "@upstash/redis";
-import { getPiece, PIECES, resolveBattle, type BattleResult, type PieceId } from "../src/game.js";
+import {
+  getPiece,
+  PIECES,
+  resolveBattle,
+  type BattleResult,
+  type PieceId,
+  type PublicBattleResult,
+} from "../src/game.js";
 import type { ApiResponse } from "./http.js";
 
 export const ROOM_TTL_SECONDS = 60 * 60 * 24;
@@ -170,18 +177,26 @@ export function toPublicRoom(room: GameRoom, playerIndex: 0 | 1) {
     room.players[0]
       ? {
           name: room.players[0].name,
-          discarded: room.players[0].discarded,
+          discarded: playerIndex === 0 ? room.players[0].discarded : {},
           submitted: room.players[0].pendingPiece !== null,
         }
       : null,
     room.players[1]
       ? {
           name: room.players[1].name,
-          discarded: room.players[1].discarded,
+          discarded: playerIndex === 1 ? room.players[1].discarded : {},
           submitted: room.players[1].pendingPiece !== null,
         }
       : null,
   ];
+  const history: PublicBattleResult[] = room.history.map((battle) => ({
+    round: battle.round,
+    pieces: [
+      playerIndex === 0 ? battle.pieces[0] : null,
+      playerIndex === 1 ? battle.pieces[1] : null,
+    ],
+    winner: battle.winner,
+  }));
   return {
     code: room.code,
     status: room.status,
@@ -189,7 +204,7 @@ export function toPublicRoom(room: GameRoom, playerIndex: 0 | 1) {
     turn: getTurn(room),
     players,
     playerIndex,
-    history: room.history,
+    history,
   };
 }
 

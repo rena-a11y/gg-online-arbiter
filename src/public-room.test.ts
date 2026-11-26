@@ -25,6 +25,43 @@ describe("public lobby state", () => {
     expect(serialized).not.toContain("private-token");
   });
 
+  it("only exposes each viewer's own discarded ranks in the arbiter log and inventory", () => {
+    const room: GameRoom = {
+      code: "ABC234",
+      status: "playing",
+      round: 2,
+      turn: 1,
+      players: [
+        {
+          name: "Red",
+          token: "red-private-token",
+          discarded: { spy: 1 },
+          pendingPiece: null,
+        },
+        {
+          name: "Blue",
+          token: "blue-private-token",
+          discarded: { general: 1 },
+          pendingPiece: null,
+        },
+      ],
+      history: [{ round: 1, pieces: ["spy", "general"], winner: 0 }],
+    };
+
+    const redView = toPublicRoom(room, 0);
+    const blueView = toPublicRoom(room, 1);
+
+    expect(redView.players[0]?.discarded).toEqual({ spy: 1 });
+    expect(redView.players[1]?.discarded).toEqual({});
+    expect(redView.history[0]?.pieces).toEqual(["spy", null]);
+    expect(JSON.stringify(redView)).not.toContain("general");
+
+    expect(blueView.players[1]?.discarded).toEqual({ general: 1 });
+    expect(blueView.players[0]?.discarded).toEqual({});
+    expect(blueView.history[0]?.pieces).toEqual([null, "general"]);
+    expect(JSON.stringify(blueView)).not.toContain('"spy"');
+  });
+
   it("publishes the current challenge lead", () => {
     const room: GameRoom = {
       code: "ABC234",
