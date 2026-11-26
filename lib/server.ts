@@ -172,6 +172,10 @@ export function nextPlayerTurn(playerIndex: 0 | 1): 0 | 1 {
   return playerIndex === 0 ? 1 : 0;
 }
 
+export function canJoinRoom(room: Pick<GameRoom, "status" | "players">): boolean {
+  return room.status === "waiting" && room.players[0] !== null && room.players[1] === null;
+}
+
 export function toPublicRoom(room: GameRoom, playerIndex: 0 | 1) {
   const players: [PublicPlayer | null, PublicPlayer | null] = [
     room.players[0]
@@ -217,7 +221,7 @@ interface PublicPlayer {
 export async function joinGameRoom(code: string, name: string) {
   const locked = await acquireRoom(code);
   try {
-    if (locked.room.status !== "waiting" || locked.room.players[1]) {
+    if (!canJoinRoom(locked.room)) {
       throw new ApiError(409, "This lobby already has two players or has started.");
     }
     const token = newToken();

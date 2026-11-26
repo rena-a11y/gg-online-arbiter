@@ -1,7 +1,32 @@
 import { describe, expect, it } from "vitest";
-import { nextPlayerTurn, toPublicRoom, type GameRoom } from "../lib/server";
+import { canJoinRoom, nextPlayerTurn, toPublicRoom, type GameRoom } from "../lib/server";
 
 describe("public lobby state", () => {
+  it("allows exactly one opponent to join a waiting lobby", () => {
+    const waitingRoom: GameRoom = {
+      code: "ABC234",
+      status: "waiting",
+      round: 1,
+      turn: 0,
+      players: [
+        { name: "Red", token: "red-token", discarded: {}, pendingPiece: null },
+        null,
+      ],
+      history: [],
+    };
+    const fullRoom: GameRoom = {
+      ...waitingRoom,
+      status: "playing",
+      players: [
+        waitingRoom.players[0],
+        { name: "Blue", token: "blue-token", discarded: {}, pendingPiece: null },
+      ],
+    };
+
+    expect(canJoinRoom(waitingRoom)).toBe(true);
+    expect(canJoinRoom(fullRoom)).toBe(false);
+  });
+
   it("reports locked status without revealing either selected rank or session token", () => {
     const room: GameRoom = {
       code: "ABC234",

@@ -209,7 +209,7 @@ function App() {
           <div className="section-heading">
             <span className="section-kicker">YOUR NEXT MATCH</span>
             <h2>Enter the field</h2>
-            <p>Create a lobby or join your opponent with their code.</p>
+            <p>Each lobby is a private 1v1 match: one host and one opponent.</p>
           </div>
           <label className="field-label" htmlFor="player-name">YOUR CALLSIGN</label>
           <input
@@ -259,7 +259,7 @@ function App() {
 
           <div className="code-panel">
             <div>
-              <span className="field-label">SHARE THIS LOBBY CODE</span>
+              <span className="field-label">1V1 LOBBY · SHARE WITH ONE OPPONENT</span>
               <strong className="room-code">{room.code}</strong>
             </div>
             <button className="copy-button" onClick={() => void copyCode()}>Copy code</button>
